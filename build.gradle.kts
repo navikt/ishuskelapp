@@ -17,7 +17,7 @@ val mockk = "1.14.12"
 val nimbusJoseJwt = "10.10"
 val postgres = "42.7.15"
 val postgresEmbedded = "2.2.3"
-val postgresRuntimeVersion = "17.9.0"
+val postgresRuntimeVersion = "19.0.0"
 
 plugins {
     kotlin("jvm") version "2.4.21"
