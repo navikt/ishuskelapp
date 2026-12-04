@@ -18,6 +18,9 @@ class OppfolgingsoppgaveService(
         oppfolgingsoppgaveRepository.getOppfolgingsoppgaver(personIdent)
             .lastOrNull { it.isActive }
 
+    fun hasActiveOppfolgingsoppgave(personident: PersonIdent) =
+        getActiveOppfolgingsoppgave(personident) != null
+
     fun getActiveOppfolgingsoppgaver(personidenter: List<PersonIdent>): List<Oppfolgingsoppgave> =
         oppfolgingsoppgaveRepository.getActiveOppfolgingsoppgaver(personidenter)
 
