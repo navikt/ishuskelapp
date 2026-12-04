@@ -57,7 +57,7 @@ class PublishOppfolgingsoppgaveCronjobTest {
     }
 
     @Test
-    fun `publishes unpublished oppfolgingsoppgaver oldest first`() {
+    fun `publishes unpublished oppfolgingsoppgaver but not inactive oppgave when another active oppgave exists`() {
         val enOppfolgingsoppgave = Oppfolgingsoppgave.create(
             personIdent,
             veilederIdent,
@@ -83,28 +83,22 @@ class PublishOppfolgingsoppgaveCronjobTest {
         assertEquals(2, result.updated)
 
         val kafkaRecordSlot1 = slot<ProducerRecord<String, OppfolgingsoppgaveRecord>>()
-        val kafkaRecordSlot2 = slot<ProducerRecord<String, OppfolgingsoppgaveRecord>>()
         verifyOrder {
             kafkaProducer.send(capture(kafkaRecordSlot1))
-            kafkaProducer.send(capture(kafkaRecordSlot2))
         }
 
-        val enOppfolgingsoppgaveRecord = kafkaRecordSlot1.captured.value()
-        val currentEnOppfolgingsoppgave = oppfolgingsoppgaveRepository.getOppfolgingsoppgave(enOppfolgingsoppgave.uuid)
-        assertNotNull(currentEnOppfolgingsoppgave)
-        assertEquals(currentEnOppfolgingsoppgave?.sisteVersjon()?.tekst, enOppfolgingsoppgaveRecord.tekst)
+        val oppfolgingsoppgaveRecord = kafkaRecordSlot1.captured.value()
+        val persistedOppfolgingsoppgave = oppfolgingsoppgaveRepository.getOppfolgingsoppgave(annenOppfolgingsoppgave.uuid)
+        assertNotNull(persistedOppfolgingsoppgave)
+        assertEquals(persistedOppfolgingsoppgave?.sisteVersjon()?.tekst, oppfolgingsoppgaveRecord.tekst)
         assertEquals(
-            listOf(currentEnOppfolgingsoppgave?.sisteVersjon()?.oppfolgingsgrunn),
-            enOppfolgingsoppgaveRecord.oppfolgingsgrunner
+            listOf(persistedOppfolgingsoppgave?.sisteVersjon()?.oppfolgingsgrunn),
+            oppfolgingsoppgaveRecord.oppfolgingsgrunner
         )
-        assertEquals(currentEnOppfolgingsoppgave?.personIdent?.value, enOppfolgingsoppgaveRecord.personIdent)
-        assertEquals(currentEnOppfolgingsoppgave?.sisteVersjon()?.createdBy, enOppfolgingsoppgaveRecord.veilederIdent)
-        assertEquals(currentEnOppfolgingsoppgave?.isActive, enOppfolgingsoppgaveRecord.isActive)
-        assertNull(enOppfolgingsoppgaveRecord.frist)
-
-        val annenOppfolgingsoppgaveRecord = kafkaRecordSlot2.captured.value()
-        val currentAnnenOppfolgingsoppgave = oppfolgingsoppgaveRepository.getOppfolgingsoppgave(annenOppfolgingsoppgave.uuid)
-        assertEquals(currentAnnenOppfolgingsoppgave?.sisteVersjon()?.frist, annenOppfolgingsoppgaveRecord.frist)
+        assertEquals(persistedOppfolgingsoppgave?.personIdent?.value, oppfolgingsoppgaveRecord.personIdent)
+        assertEquals(persistedOppfolgingsoppgave?.sisteVersjon()?.createdBy, oppfolgingsoppgaveRecord.veilederIdent)
+        assertEquals(persistedOppfolgingsoppgave?.isActive, oppfolgingsoppgaveRecord.isActive)
+        assertEquals(persistedOppfolgingsoppgave?.sisteVersjon()?.frist, oppfolgingsoppgaveRecord.frist)
 
         assertTrue(
             oppfolgingsoppgaveRepository.getPOppfolgingsoppgaver(personIdent)
