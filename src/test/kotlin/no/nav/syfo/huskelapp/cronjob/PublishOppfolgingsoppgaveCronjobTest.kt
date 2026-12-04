@@ -18,7 +18,6 @@ import org.junit.jupiter.api.*
 import org.junit.jupiter.api.Assertions.*
 import java.time.LocalDate
 import java.util.concurrent.Future
-import kotlin.test.assertNull
 
 class PublishOppfolgingsoppgaveCronjobTest {
 
