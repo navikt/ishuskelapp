@@ -27,10 +27,15 @@ class PublishOppfolgingsoppgaveCronjob(
         val result = CronjobResult()
         val unpublishedOppfolgingsoppgaver = oppfolgingsoppgaveService.getUnpublishedOppfolgingsoppgaver()
 
-        unpublishedOppfolgingsoppgaver.forEach {
+        unpublishedOppfolgingsoppgaver.forEach { unpublishedOppgave ->
             try {
-                oppfolgingsoppgaveProducer.send(it)
-                val publishedOppfolgingsoppgave = it.publish()
+                val shouldSend = unpublishedOppgave.isActive ||
+                    !oppfolgingsoppgaveService.hasActiveOppfolgingsoppgave(unpublishedOppgave.personIdent)
+
+                if (shouldSend) {
+                    oppfolgingsoppgaveProducer.send(unpublishedOppgave)
+                }
+                val publishedOppfolgingsoppgave = unpublishedOppgave.publish()
                 oppfolgingsoppgaveService.updatePublished(publishedOppfolgingsoppgave)
                 result.updated++
             } catch (e: Exception) {
