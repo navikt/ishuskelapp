@@ -47,6 +47,17 @@ class OppfolgingsoppgaveApiTest {
         oppfolgingsoppgaveRepository = oppfolgingsoppgaveRepository,
     )
 
+    private fun Oppfolgingsoppgave.asInactive(uuid: UUID = this.uuid) = Oppfolgingsoppgave.createFromDatabase(
+        uuid = uuid,
+        personIdent = personIdent,
+        versjoner = versjoner,
+        isActive = false,
+        createdAt = createdAt,
+        updatedAt = updatedAt,
+        publishedAt = publishedAt,
+        removedBy = removedBy,
+    )
+
     @AfterEach
     fun tearDown() {
         database.dropData()
@@ -67,10 +78,7 @@ class OppfolgingsoppgaveApiTest {
             tekst = "En oppfolgingsoppgave",
             oppfolgingsgrunn = Oppfolgingsgrunn.VURDER_DIALOGMOTE_SENERE
         )
-        private val inactiveOppfolgingsoppgave = oppfolgingsoppgave.copy(
-            uuid = UUID.randomUUID(),
-            isActive = false
-        )
+        private val inactiveOppfolgingsoppgave = oppfolgingsoppgave.asInactive(uuid = UUID.randomUUID())
 
         @Nested
         @DisplayName("Happy path")
@@ -634,10 +642,7 @@ class OppfolgingsoppgaveApiTest {
             tekst = "En oppfolgingsoppgave",
             oppfolgingsgrunn = Oppfolgingsgrunn.VURDER_DIALOGMOTE_SENERE,
         )
-        private val inactiveOppfolgingsoppgave = oppfolgingsoppgave.copy(
-            uuid = UUID.randomUUID(),
-            isActive = false
-        )
+        private val inactiveOppfolgingsoppgave = oppfolgingsoppgave.asInactive(uuid = UUID.randomUUID())
 
         private val deleteHuskelappUrl = "$huskelappApiBasePath/${oppfolgingsoppgave.uuid}"
 
@@ -942,7 +947,7 @@ class OppfolgingsoppgaveApiTest {
                 tekst = "En oppfolgingsoppgave",
                 oppfolgingsgrunn = Oppfolgingsgrunn.VURDER_DIALOGMOTE_SENERE
             )
-            oppfolgingsoppgaveRepository.create(oppfolgingsoppgave = oppfolgingsoppgave.copy(isActive = false))
+            oppfolgingsoppgaveRepository.create(oppfolgingsoppgave = oppfolgingsoppgave.asInactive())
 
             testApplication {
                 val client = setupApiAndClient()

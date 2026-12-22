@@ -19,7 +19,7 @@ Applikasjon for å skrive oppfølgingsoppgave
 
 #### Requirements
 
-* JDK 21
+* JDK 25
 
 ### Build
 
